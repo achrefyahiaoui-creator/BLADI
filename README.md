@@ -25,7 +25,7 @@ Built with React + Vite, backed by Supabase (PostgreSQL, Auth, Storage).
    - supabase/migrations/002_news_photos.sql
    - supabase/migrations/003_news_post_photos.sql
    - supabase/migrations/004_profile_media.sql
-   - supabase/migrations/005_phone_and_enrollment.sql
+   - supabase/migrations/006_commune.sql
 4. Create four private Storage buckets in the dashboard (all Private):
    - report-photos (5 MB, image/jpeg,image/png,image/webp)
    - news-photos   (5 MB, image/jpeg,image/png,image/webp)
