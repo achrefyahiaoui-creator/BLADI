@@ -1,0 +1,17 @@
+/* Béjaïa map background — real fixed div, behind everything */
+.app-bg-map {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url('/bejaia-map.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.25;
+  filter: grayscale(50%) blur(1.5px);
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 640px) {
+  .app-bg-map { opacity: 0.10; }
+}

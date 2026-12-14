@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLADI — Dossier technique du prototype</title>
+  <style>
+    :root {
+      --bg: #F5F3EE;
+      --surface: #FFFFFF;
+      --surface-2: #EDE9E0;
+      --ink: #1A1A1A;
+      --muted: #6B6558;
+      --subtle: #9A9488;
+      --line: #E0DCD1;
+      --line-strong: #1A1A1A;
+      --olive: #7A8B6F;
+      --olive-deep: #7a8b6f;
+      --olive-soft: #EEF1EA;
+      --olive-hover: #303D2B;
+      --danger: #B5403C;
+      --danger-soft: #FBEAE8;
+      --warn: #7A5A10;
+      --warn-soft: #F6F0DC;
+      --ok: #1E6B46;
+      --ok-soft: #EAF3ED;
+      --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'Consolas', 'Courier New', monospace;
+      --max: 760px;
+      --wide: 1180px;
+      --topbar-h: 64px;
+      --shadow-sm: 0 1px 2px rgba(26, 26, 26, .05);
+      --shadow-md: 0 6px 24px rgba(26, 26, 26, .06);
+      --shadow-lg: 0 24px 60px rgba(26, 26, 26, .10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--topbar-h) + 24px)
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior: auto
+      }
+
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+
+    /* ============ SCROLL PROGRESS ============ */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--olive-deep), var(--olive));
+      width: 0%;
+      z-index: 200;
+      transition: width .08s linear
+    }
+
+    /* ============ TOPBAR ============ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(245, 243, 238, .94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center
+    }
+
+    .topbar-in {
+      max-width: var(--wide);
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      width: 100%
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      line-height: 1.1;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -.01em
+    }
+
+    .brand .brand-name {
+      font-family: var(--sans);
+      font-weight: 600;
+      letter-spacing: .01em;
+      text-transform: none;
+      color: var(--danger);
+      font-size: .78rem;
+      margin-top: 2px
+    }
+
+    .brand .tif {
+      color: var(--olive);
+      font-size: .95rem;
+      font-weight: 400;
+      letter-spacing: .02em
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .78rem;
+      color: var(--muted)
+    }
+
+    .topbar-center .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--olive);
+      animation: pulse 2s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .35
+      }
+    }
+
+    .topbar-center strong {
+      color: var(--ink);
+      font-weight: 700
+    }
+
+    .nav {
+      display: flex;
+      gap: 2px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .nav a {
+      font-size: .82rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 7px 11px;
+      border-radius: 6px;
+      transition: background .15s, color .15s;
+      white-space: nowrap
+    }
+
+    .nav a:hover {
+      background: var(--olive-soft);
+      color: var(--olive-hover)
+    }
+
+    .nav a.cta {
+      background: var(--olive-deep);
+      color: #fff;
+      font-weight: 700;
+      margin-left: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(48, 61, 43, .28)
+    }
+
+    .nav a.cta:hover {
+      background: #242e20;
+      color: #fff;
+      transform: translateY(-1px)
+    }
+
+    .nav a.cta::after {
+      content: "→";
+      margin-left: 6px;
+      font-weight: 600
+    }
+
+    /* ============ SIDE TOC (desktop) ============ */
+    .side-toc {
+      position: fixed;
+      left: 24px;
+      top: calc(var(--topbar-h) + 40px);
+      width: 200px;
+      z-index: 50;
+      display: none;
+      font-size: .78rem
+    }
+
+    @media (min-width:1280px) {
+      .side-toc {
+        display: block
+      }
+    }
+
+    .side-toc-title {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      color: var(--subtle);
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-left: 10px
+    }
+
+    .side-toc ol {
+      list-style: none
+    }
+
+    .side-toc li {
+      margin: 0
+    }
+
+    .side-toc a {
+      display: block;
+      padding: 7px 10px;
+      color: var(--muted);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color .15s, border-color .15s, background .15s;
+      border-radius: 0 4px 4px 0;
+      font-size: .78rem;
+      line-height: 1.35
+    }
+
+    .side-toc a:hover {
+      color: var(--ink);
+      background: var(--olive-soft)
+    }
+
+    .side-toc a.active {
+      color: var(--olive-deep);
+      border-left-color: var(--olive);
+      font-weight: 600;
+      background: var(--olive-soft)
+    }
+
+    /* ============ HERO ============ */
+    .hero {
+      max-width: var(--wide);
+      margin: 0 auto;
+      padding: 88px 28px 64px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--olive-deep);
+      color: #F5F3EE;
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      padding: 7px 14px;
+      border-radius: 2px
+    }
+
+    .hero-tif {
+      font-family: var(--serif);
+      color: var(--olive);
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: .04em
+    }
+
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 7vw, 5rem);
+      line-height: 1.02;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      color: var(--ink);
+      margin-top: 12px
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--olive-deep)
+    }
+
+    .hero-sub {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--muted);
+      max-width: 680px;
+      margin-top: 24px;
+      line-height: 1.5
+    }
+
+    .hero-meta {
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 28px
+    }
+
+    .hm-item strong {
+      display: block;
+      font-size: .66rem;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      color: var(--subtle);
+      font-weight: 700;
+      margin-bottom: 6px
+    }
+
+    .hm-item span {
+      font-family: var(--serif);
+      font-size: 1.02rem;
+      color: var(--ink);
+      font-weight: 600;
+      line-height: 1.35
+    }
+
+    .hero-cta {
+      margin-top: 40px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 10px;
+      transition: transform .15s, box-shadow .15s, background .15s;
+      border: none;
+      cursor: pointer;
+      font-family: var(--sans)
+    }
+
+    .btn-primary {
+      background: var(--olive-deep);
+      color: #F5F3EE;
+      box-shadow: 0 10px 30px rgba(48, 61, 43, .28)
+    }
+
+    .btn-primary:hover {
+      background: #242e20;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 38px rgba(48, 61, 43, .36)
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--line-strong)
+    }
+
+    .btn-ghost:hover {
+      background: var(--ink);
+      color: #F5F3EE
+    }
+
+    .btn .arrow {
+      font-weight: 400;
+      font-size: 1.1em
+    }
+
+    .reading-time {
+      font-size: .82rem;
+      color: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .reading-time::before {
+      content: "◷";
+      font-size: .9rem
+    }
+
+    /* ============ STATS WIDGET ============ */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 48px 0 0;
+      box-shadow: var(--shadow-sm)
+    }
+
+    .stat {
+      background: var(--surface);
+      padding: 26px 24px;
+      text-align: left
+    }
+
+    .stat-num {
+      font-family: var(--serif);
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--olive-deep);
+      line-height: 1;
+      letter-spacing: -.02em
+    }
+
+    .stat-num small {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--olive);
+      margin-left: 2px
+    }
+
+    .stat-lbl {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 8px
+    }
+
+    /* ============ SECTION LAYOUT ============ */
+    .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 28px
+    }
+
+    section {
+      padding: 72px 0;
+      position: relative
+    }
+
+    .section-head {
+      margin-bottom: 40px
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      color: var(--olive-deep);
+      margin-bottom: 14px
+    }
+
+    .section-tag::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--olive)
+    }
+
+    h2.section-title {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 4vw, 2.9rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      color: var(--ink)
+    }
+
+    .section-intro {
+      font-size: 1.08rem;
+      color: var(--muted);
+      margin-top: 16px;
+      max-width: 640px
+    }
+
+    h3 {
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 40px 0 14px;
+      color: var(--ink);
+      letter-spacing: -.01em
+    }
+
+    h3:first-child {
+      margin-top: 0
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: #2a2a2a
+    }
+
+    ul,
+    ol {
+      margin: 0 0 20px 22px
+    }
+
+    li {
+      margin-bottom: 10px;
+      color: #2a2a2a
+    }
+
+    li strong {
+      color: var(--ink)
+    }
+
+    a {
+      color: var(--olive-hover);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color .15s
+    }
+
+    a:hover {
+      border-bottom-color: var(--olive)
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: .86em;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: var(--ink);
+      border: 1px solid var(--line)
+    }
+
+    pre {
+      background: var(--olive-deep);
+      color: #F5F3EE;
+      padding: 22px 26px;
+      border-radius: 12px;
+      font-family: var(--mono);
+      font-size: .84rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      overflow-x: hidden;
+      margin: 20px 0 28px;
+      box-shadow: var(--shadow-md);
+      position: relative
+    }
+
+    pre::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #E07A5F;
+      box-shadow: 16px 0 0 #F2CC8F, 32px 0 0 #81B29A
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit
+    }
+
+    pre {
+      padding-top: 36px
+    }
+
+    /* ============ DIVIDER ============ */
+    .divider {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 28px
+    }
+
+    .divider hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 0
+    }
+
+    /* ============ CALLOUTS ============ */
+    .callout {
+      padding: 22px 26px;
+      border-radius: 10px;
+      margin: 24px 0;
+      font-size: .97rem;
+      border-left: 3px solid var(--olive);
+      background: var(--olive-soft);
+      color: #2a2a2a
+    }
+
+    .callout strong {
+      color: var(--olive-deep);
+      display: block;
+      margin-bottom: 6px;
+      font-size: .95rem
+    }
+
+    .callout-warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+      color: #4a3a10
+    }
+
+    .callout-warn strong {
+      color: var(--warn)
+    }
+
+    .callout-danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+      color: #6a2422
+    }
+
+    .callout-danger strong {
+      color: var(--danger)
+    }
+
+    .callout-slate {
+      background: var(--surface-2);
+      border-left-color: var(--muted);
+      color: var(--ink)
+    }
+
+    .callout-slate strong {
+      color: var(--ink)
+    }
+
+    /* ============ TABLES ============ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 22px 0 30px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+      background: var(--surface)
+    }
+
+    th {
+      background: var(--surface-2);
+      padding: 14px 18px;
+      text-align: left;
+      font-weight: 700;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line)
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      color: #2a2a2a
+    }
+
+    tr:last-child td {
+      border-bottom: none
+    }
+
+    tr:hover td {
+      background: #FAF8F3
+    }
+
+    /* ============ BADGES ============ */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap
+    }
+
+    .badge-crit {
+      background: #FADBD9;
+      color: #8A2724
+    }
+
+    .badge-high {
+      background: #F8E3CE;
+      color: #8A4519
+    }
+
+    .badge-med {
+      background: #F5EAC4;
+      color: #75560A
+    }
+
+    .badge-ok {
+      background: #D7EDE0;
+      color: #155234
+    }
+
+    /* ============ DIAGRAMS ============ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto
+    }
+
+    .diagram svg {
+      max-width: 100%;
+      height: auto
+    }
+
+    .diagram-caption {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-top: 16px;
+      font-style: italic;
+      font-family: var(--serif)
+    }
+
+    /* ============ TOC ============ */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 32px 36px;
+      box-shadow: var(--shadow-sm);
+      margin: 24px 0
+    }
+
+    .toc ol {
+      list-style: none;
+      margin: 0;
+      counter-reset: toc
+    }
+
+    .toc li {
+      counter-increment: toc;
+      margin: 0;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 16px;
+      align-items: baseline;
+      transition: background .15s
+    }
+
+    .toc li:hover {
+      background: #FAF8F3
+    }
+
+    .toc li:last-child {
+      border-bottom: none
+    }
+
+    .toc li::before {
+      content: counter(toc, decimal-leading-zero);
+      font-family: var(--serif);
+      font-size: 1rem;
+      color: var(--olive);
+      font-weight: 700;
+      letter-spacing: .04em
+    }
+
+    .toc a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .98rem;
+      border: none;
+      transition: color .15s
+    }
+
+    .toc a:hover {
+      color: var(--olive-hover)
+    }
+
+    .toc .toc-sub {
+      color: var(--muted);
+      font-size: .82rem;
+      margin-top: 3px;
+      font-weight: 400
+    }
+
+    /* ============ REVEAL ============ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .7s ease, transform .7s ease
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: none
+    }
+
+    /* ============ BACK TO TOP ============ */
+    .back-top {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--olive-deep);
+      color: #F5F3EE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      border: none;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity .25s, transform .25s;
+      z-index: 90
+    }
+
+    .back-top.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none
+    }
+
+    .back-top:hover {
+      background: #242e20;
+      transform: translateY(-2px)
+    }
+
+    /* ============ FOOTER ============ */
+    footer {
+      background: #303D2B;
+      color: #F5F3EE;
+      margin-top: 96px;
+      padding: 72px 0 56px
+    }
+
+    footer .wrap-wide {
+      max-width: var(--wide);
+      margin: 0 auto;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start
+    }
+
+    footer .ft-brand {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      color: var(--olive);
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin-bottom: 10px
+    }
+
+    footer .ft-tif {
+      color: #F5F3EE;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      margin-bottom: 18px
+    }
+
+    footer p {
+      color: #F5F3EE;
+      font-size: .92rem;
+      max-width: 480px
+    }
+
+    footer .ft-meta {
+      text-align: right;
+      font-size: .88rem;
+      line-height: 1.9;
+      color: #F5F3EE
+    }
+
+    footer .ft-meta strong {
+      color: var(--olive);
+      display: block;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      margin-bottom: 4px;
+      font-weight: 700;
+      margin-top: 12px
+    }
+
+    footer .ft-meta strong:first-child {
+      margin-top: 0
+    }
+
+    footer a {
+      color: #F5F3EE;
+      border-bottom: 1px solid rgba(245, 243, 238, .35)
+    }
+
+    footer a:hover {
+      border-bottom-color: var(--olive)
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width:1100px) {
+      .topbar-center {
+        display: none
+      }
+    }
+
+    @media (max-width:880px) {
+      .nav a:not(.cta) {
+        display: none
+      }
+
+      .hero {
+        padding: 64px 24px 48px
+      }
+
+      section {
+        padding: 56px 0
+      }
+
+      .wrap,
+      .divider {
+        padding: 0 24px
+      }
+
+      .toc {
+        padding: 24px
+      }
+
+      footer .wrap-wide {
+        grid-template-columns: 1fr
+      }
+
+      footer .ft-meta {
+        text-align: left
+      }
+    }
+
+    @media (max-width:520px) {
+      .hero h1 {
+        font-size: 2.4rem
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        font-size: .84rem
+      }
+
+      pre {
+        padding: 34px 16px 16px;
+        font-size: .78rem
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center
+      }
+
+      .hero-cta {
+        flex-direction: column;
+        align-items: stretch
+      }
+
+      .stat-num {
+        font-size: 2rem
+      }
+
+      .back-top {
+        bottom: 16px;
+        right: 16px;
+        width: 44px;
+        height: 44px
+      }
+    }
+
+    /* ============ PRINT ============ */
+    @media print {
+      @page {
+        size: A4;
+        margin: 18mm 15mm
+      }
+
+      body {
+        background: #fff;
+        font-size: 10pt
+      }
+
+      .topbar,
+      .hero-cta,
+      .back-top,
+      .progress,
+      .side-toc,
+      footer {
+        display: none !important
+      }
+
+      .hero {
+        padding: 0 0 24pt
+      }
+
+      .hero h1 {
+        font-size: 28pt
+      }
+
+      section {
+        padding: 18pt 0;
+        page-break-inside: avoid
+      }
+
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important
+      }
+
+      .callout,
+      .diagram,
+      .table-wrap,
+      .stats {
+        page-break-inside: avoid
+      }
+
+      pre {
+        background: #F0EDE4;
+        color: #1A1A1A;
+        border: 1px solid #CCC;
+        box-shadow: none;
+        padding-top: 16px
+      }
+
+      pre::before {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- scroll progress -->
+  <div class="progress" id="progress"></div>
+
+  <!-- ============ TOPBAR ============ -->
+  <nav class="topbar">
+    <div class="topbar-in">
+      <a href="#top" class="brand">
+        <span class="tif">ⵜⴰⵎⵓⵔⵜ ⵉⵏⵓ</span>
+        <span class="brand-name">BLADI</span>
+      </a>
+      <div class="topbar-center">
+        <span class="dot"></span>
+        <span>Section : <strong id="current-section">Couverture</strong></span>
+      </div>
+      <div class="nav">
+        <a href="#sommaire">Sommaire</a>
+        <a href="#partie-1">Vue d'ensemble</a>
+        <a href="#partie-2">Architecture</a>
+        <a href="#partie-4">Fonctionnalités</a>
+        <a href="#partie-5">Sécurité</a>
+        <a href="#partie-6">Audit</a>
+        <a href="/app/news" class="cta">Voir le projet</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ SIDE TOC (desktop) ============ -->
+  <aside class="side-toc" id="side-toc">
+    <div class="side-toc-title">Sommaire</div>
+    <ol>
+      <li><a href="#sommaire" data-target="sommaire">Sommaire</a></li>
+      <li><a href="#partie-1" data-target="partie-1">01 — Vue d'ensemble</a></li>
+      <li><a href="#partie-2" data-target="partie-2">02 — Architecture</a></li>
+      <li><a href="#partie-3" data-target="partie-3">03 — Développement</a></li>
+      <li><a href="#partie-4" data-target="partie-4">04 — Fonctionnalités</a></li>
+      <li><a href="#partie-5" data-target="partie-5">05 — Sécurité</a></li>
+      <li><a href="#partie-6" data-target="partie-6">06 — Audit</a></li>
+      <li><a href="#partie-7" data-target="partie-7">07 — Limites</a></li>
+      <li><a href="#partie-8" data-target="partie-8">08 — Plan d'action</a></li>
+      <li><a href="#conclusion" data-target="conclusion">Conclusion</a></li>
+    </ol>
+  </aside>
+
+  <!-- ============ HERO ============ -->
+  <header id="top" class="hero" data-section="Couverture">
+    <div class="hero-top">
+      <span class="hero-badge">Projet universitaire — Licence Informatique</span>
+      <span class="hero-tif">ⵜⴰⵎⵓⵔⵜ ⵉⵏⵓ — BLADI</span>
+    </div>
+    <h1>Dossier technique<br><em>du prototype.</em></h1>
+    <p class="hero-sub">Plateforme citoyenne et municipale de signalement, de suivi d'incidents et de recrutement pour
+      la wilaya de Béjaïa — 52 communes.</p>
+
+    <div class="hero-meta">
+      <div class="hm-item"><strong>Application</strong><span>BLADI v1.0.0 — Milestone 1</span></div>
+      <div class="hm-item"><strong>Périmètre</strong><span>Béjaïa · Wilaya 06 · 52 communes</span></div>
+      <div class="hm-item"><strong>Frontend</strong><span>React 19 · Vite 8 · Router v7</span></div>
+      <div class="hm-item"><strong>Backend</strong><span>Supabase · PostgreSQL 15+</span></div>
+      <div class="hm-item"><strong>Équipe</strong><span>abmamn squad — L2 Informatique</span></div>
+      <div class="hm-item"><strong>Date</strong><span>Octobre 2026</span></div>
+    </div>
+
+    <div class="hero-cta">
+      <a href="/app/news" class="btn btn-primary">Voir le projet <span class="arrow">→</span></a>
+      <a href="#sommaire" class="btn btn-ghost">Lire le dossier</a>
+      <span class="reading-time" id="reading-time">~12 min de lecture</span>
+    </div>
+
+    <!-- STATS WIDGET -->
+    <div class="stats" id="stats-widget">
+      <div class="stat">
+        <div class="stat-num" data-count="8" data-suffix="">0</div>
+        <div class="stat-lbl">Parties techniques</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-count="2" data-suffix="">0</div>
+        <div class="stat-lbl">Diagrammes d'architecture</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-count="5" data-suffix="">0</div>
+        <div class="stat-lbl">Tables de données</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-count="52" data-suffix="">0</div>
+        <div class="stat-lbl">Communes couvertes</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-count="42" data-suffix="">0</div>
+        <div class="stat-lbl">Problèmes ESLint relevés</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-count="920" data-suffix=" Ko">0</div>
+        <div class="stat-lbl">Bundle JS de production</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ CALLOUT LECTURE ============ -->
+  <section style="padding-top:48px;padding-bottom:0">
+    <div class="wrap">
+      <div class="callout reveal">
+        <strong>Comment lire ce dossier</strong>
+        Il documente la structure et les choix du prototype pour aider l'équipe et le public à comprendre son
+        fonctionnement. Les constats d'audit sont liés à la copie du code examinée et doivent être confirmés sur la
+        version en ligne.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOMMAIRE ============ -->
+  <section id="sommaire" data-section="Sommaire">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Sommaire général</div>
+        <h2 class="section-title">Le dossier en un regard</h2>
+        <p class="section-intro">Huit parties techniques, une synthèse finale — chaque section documentée, chaque choix
+          expliqué.</p>
+      </div>
+
+      <div class="toc reveal">
+        <ol>
+          <li>
+            <div><a href="#partie-1">Vue d'ensemble du projet</a>
+              <div class="toc-sub">Contexte local de Béjaïa, problématique des services urbains, usagers cibles et
+                navigation citoyenne/municipale.</div>
+            </div>
+          </li>
+          <li>
+            <div><a href="#partie-2">Technologies &amp; architecture</a>
+              <div class="toc-sub">Analyse de la pile (React 19, Vite, Leaflet, Supabase), flux de données et diagramme
+                architectural complet.</div>
+            </div>
+          </li>
+          <li>
+            <div><a href="#partie-3">Reconstruction du processus de développement</a>
+              <div class="toc-sub">Décomposition logique étape par étape de la construction du prototype, les choix
+                techniques et les limites de l'analyse du processus de développement.</div>
+            </div>
+          </li>
+          <li>
+            <div><a href="#partie-4">Analyse détaillée fonctionnalité par fonctionnalité</a>
+              <div class="toc-sub">Examen en profondeur de l'authentification, des actualités, des signalements
+                cartographiés, des emplois et de la console municipale.</div>
+            </div>
+          </li>
+          <li>
+            <div><a href="#partie-5">Base de données &amp; sécurité</a>
+              <div class="toc-sub">Schéma relationnel (ERD), politiques RLS, procédures stockées (RPC), verrous
+                concurrents et analyse de vulnérabilités.</div>
+            </div>
+          </li>
+          <li>
+            <div><a href="#partie-6">Tests, qualité &amp; audit du code</a>
+              <div class="toc-sub">Relevé ESLint (42 problèmes à la date de l'audit), tests automatisés non repérés,
+                incohérences de code et matrice des risques hiérarchisée.</div>
+            </div>
+          </li>
+          <li>
+            <div><a href="#partie-7">Limites &amp; pistes d'amélioration</a>
+              <div class="toc-sub">Diagnostic des bugs bloquants immédiats, des améliorations à court terme et des
+                perspectives d'évolution.</div>
+            </div>
+          </li>
+          <li>
+            <div><a href="#partie-8">Plan d'action &amp; collaboration du groupe</a>
+              <div class="toc-sub">Méthodologie pratique en 4 étapes pour l'équipe étudiante et matrice de répartition
+                des rôles.</div>
+            </div>
+          </li>
+          <li>
+            <div><a href="#conclusion">Synthèse générale</a>
+              <div class="toc-sub">Bilan d'ingénierie et recommandations finales.</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ PARTIE 1 ============ -->
+  <section id="partie-1" data-section="Partie 01 — Vue d'ensemble">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Partie 01</div>
+        <h2 class="section-title">Vue d'ensemble du projet</h2>
+      </div>
+
+      <h3 class="reveal">1.1 Problématique et contexte local</h3>
+      <p class="reveal">La gestion de l'espace public dans la wilaya de Béjaïa (Algérie) fait face à des obstacles
+        logistiques récurrents : voiries dégradées par le climat maritime et montagneux, ruptures sporadiques de
+        canalisations d'eau potable, décharges sauvages d'ordures ménagères et pannes d'éclairage public.
+        Traditionnellement, le traitement de ces doléances implique le déplacement physique du citoyen vers le siège de
+        sa commune ou vers les délégations communales, entraînant lenteurs administratives, perte d'information et
+        absence de traçabilité spatiale.</p>
+      <p class="reveal">Le projet <strong>BLADI</strong> (baptisé <em>« ⵜⴰⵎⵓⵔⵜ ⵉⵏⵓ »</em> en langue tamazight,
+        traduisible par <em>« Mon pays / Ma commune »</em>) a été développé pour instaurer un pont numérique direct
+        entre la population et l'administration communale de Béjaïa et des 52 communes de la wilaya.</p>
+
+      <h3 class="reveal">1.2 Objectifs et utilisateurs cibles</h3>
+      <ul class="reveal">
+        <li><strong>Les Citoyens :</strong> résidents de la wilaya souhaitant consulter l'actualité municipale (travaux,
+          coupures), postuler en un clic aux emplois temporaires communaux, et géolocaliser des anomalies avec
+          photographies probantes.</li>
+        <li><strong>Les Agents Municipaux :</strong> responsables des services techniques et administratifs disposant
+          d'un guichet numérique pour instruire les signalements, attribuer des équipes d'intervention, diffuser les
+          arrêtés officiels et recruter du personnel de terrain.</li>
+      </ul>
+
+      <h3 class="reveal">1.3 Dualité des interfaces</h3>
+      <div class="callout callout-slate reveal">
+        <strong>Organisation des espaces applicatifs</strong>
+        L'application sépare rigoureusement la navigation publique citoyenne (route <code>/app</code>) et la console
+        administrative (route <code>/municipal</code>). Le composant sentinelle <code>RequireMunicipal</code> dans
+        <code>App.jsx</code> empêche tout citoyen ordinaire d'accéder à la console technique, tandis que
+        <code>RequireCitizen</code> réoriente les employés municipaux vers leur espace métier.
+      </div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>Interface Citoyenne (<code>/app</code>)</th>
+              <th>Interface Municipale (<code>/municipal</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Navigation</strong></td>
+              <td>Barre inférieure flottante (News, Jobs, Reports) + Accès Profil en haut à droite.</td>
+              <td>Barre latérale permanente (Dashboard, News, Reports, Job Offers, Enrollments).</td>
+            </tr>
+            <tr>
+              <td><strong>Actualités</strong></td>
+              <td>Consultation publique anonyme, carrousel photo, réactions J'aime / Je n'aime pas.</td>
+              <td>Rédaction, téléversement de photographies, date d'expiration automatique (5 jours).</td>
+            </tr>
+            <tr>
+              <td><strong>Signalements</strong></td>
+              <td>Saisie avec vérification de profil complet, minimum 2 photos, carte Leaflet.</td>
+              <td>Visualisation cartographique, examen des pièces d'identité, validation ou rejet motivé.</td>
+            </tr>
+            <tr>
+              <td><strong>Emploi</strong></td>
+              <td>Consultation des fiches de poste, pré-remplissage du téléphone du profil, inscription.</td>
+              <td>Création de postes avec salaire journalier (DA), quota strict, liste des candidats.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ PARTIE 2 ============ -->
+  <section id="partie-2" data-section="Partie 02 — Architecture">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Partie 02</div>
+        <h2 class="section-title">Technologies &amp; architecture</h2>
+      </div>
+
+      <h3 class="reveal">2.1 Stack technique réelle et justification des choix</h3>
+      <p class="reveal">L'analyse du code source confirme une architecture de type <strong>Jamstack / Single Page
+          Application (SPA)</strong> connectée à un Backend-as-a-Service (BaaS) :</p>
+      <ul class="reveal">
+        <li><strong>React 19 (19.3.1) :</strong> bibliothèque d'interface déclarative. L'application exploite l'ensemble
+          des hooks fonctionnels standards (<code>useState</code>, <code>useEffect</code>, <code>useCallback</code>,
+          <code>useMemo</code>, <code>useRef</code>) ainsi que le contexte React global pour la session.
+        </li>
+        <li><strong>Vite 8 (8.3.4) :</strong> outillage de compilation et serveur de développement ultra-réactif fondé
+          sur ES Modules natifs.</li>
+        <li><strong>React Router DOM v7 (7.18.4) :</strong> routage applicatif client avec routes imbriquées
+          (<code>Outlet</code>) et gardes d'authentification.</li>
+        <li><strong>Supabase JS (2.118.0) &amp; PostgreSQL 15+ :</strong> socle backend fournissant l'authentification
+          JWT, l'API relationnelle via PostgREST, l'exécution de procédures stockées sécurisées (RPC PL/pgSQL) et le
+          stockage S3 privé.</li>
+        <li><strong>Leaflet 1.9.4 &amp; OpenStreetMap :</strong> cartographie libre sans dépendance à des clés d'API
+          payantes (Google Maps).</li>
+        <li><strong>Motion (14.6.0) &amp; Lucide React (1.61.0) :</strong> micro-animations soignées et iconographie SVG
+          cohérente.</li>
+        <li><strong>Design System en CSS Pur (Tokens) :</strong> architecture CSS sans surcouche lourde (pas de Tailwind
+          ni de Bootstrap). Les fichiers <code>tokens.css</code> et <code>base.css</code> confèrent une esthétique
+          inspirée de la presse écrite (polices <em>Source Serif 4</em> et <em>Inter</em>).</li>
+      </ul>
+
+      <h3 class="reveal">2.2 Diagramme architectural du système</h3>
+      <div class="diagram reveal">
+        <svg viewBox="0 0 700 240" style="width:100%;max-width:700px;font-family:sans-serif;">
+          <rect x="20" y="20" width="200" height="200" rx="8" fill="#F5F3EE" stroke="#9A9488" stroke-width="1.5" />
+          <text x="120" y="42" font-size="11" font-weight="bold" text-anchor="middle" fill="#1A1A1A">CLIENT BROWSER
+            (SPA)</text>
+          <rect x="35" y="55" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#E0DCD1" /><text x="120" y="75"
+            font-size="9" text-anchor="middle" fill="#1A1A1A">React 19 + Vite 8</text>
+          <rect x="35" y="95" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#E0DCD1" /><text x="120" y="115"
+            font-size="9" text-anchor="middle" fill="#1A1A1A">React Router v7 + useAuth</text>
+          <rect x="35" y="135" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#E0DCD1" /><text x="120" y="155"
+            font-size="9" text-anchor="middle" fill="#1A1A1A">Leaflet OSM (MapPicker)</text>
+          <rect x="35" y="175" width="170" height="32" rx="4" fill="#FFFFFF" stroke="#E0DCD1" /><text x="120" y="195"
+            font-size="9" text-anchor="middle" fill="#1A1A1A">Design Tokens CSS</text>
+          <path d="M 220 75 L 300 75" stroke="#7A8B6F" stroke-width="2" marker-end="url(#arr)" />
+          <text x="260" y="68" font-size="7.5" text-anchor="middle" fill="#7A8B6F">HTTPS / JWT</text>
+          <path d="M 220 150 L 300 150" stroke="#0284c7" stroke-width="2" marker-end="url(#arr2)" />
+          <text x="260" y="143" font-size="7.5" text-anchor="middle" fill="#0284c7">Tuiles PNG</text>
+          <rect x="300" y="125" width="130" height="50" rx="6" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5" />
+          <text x="365" y="147" font-size="9" font-weight="bold" text-anchor="middle"
+            fill="#0369A1">OpenStreetMap</text>
+          <text x="365" y="162" font-size="7.5" text-anchor="middle" fill="#0369A1">Serveurs de tuiles CDN</text>
+          <rect x="460" y="20" width="220" height="200" rx="8" fill="#EEF1EA" stroke="#7A8B6F" stroke-width="1.5" />
+          <text x="570" y="42" font-size="11" font-weight="bold" text-anchor="middle" fill="#303D2B">SUPABASE CLOUD
+            (BaaS)</text>
+          <rect x="475" y="55" width="190" height="28" rx="4" fill="#FFFFFF" stroke="#C8D1BF" /><text x="570" y="73"
+            font-size="8.5" text-anchor="middle" fill="#303D2B">Supabase Auth (Gestion Sessions)</text>
+          <rect x="475" y="90" width="190" height="28" rx="4" fill="#FFFFFF" stroke="#C8D1BF" /><text x="570" y="108"
+            font-size="8.5" text-anchor="middle" fill="#303D2B">PostgREST API + RLS Policies</text>
+          <rect x="475" y="125" width="190" height="28" rx="4" fill="#FFFFFF" stroke="#C8D1BF" /><text x="570" y="143"
+            font-size="8.5" text-anchor="middle" fill="#303D2B">PostgreSQL 15 (Triggers &amp; RPC)</text>
+          <rect x="475" y="160" width="190" height="45" rx="4" fill="#FFFFFF" stroke="#C8D1BF" /><text x="570" y="177"
+            font-size="8.5" font-weight="bold" text-anchor="middle" fill="#303D2B">Supabase Storage</text><text x="570"
+            y="193" font-size="7" text-anchor="middle" fill="#6B6558">Buckets : report-photos, identity-docs...</text>
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"
+              orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#7A8B6F" />
+            </marker>
+            <marker id="arr2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"
+              orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#0284C7" />
+            </marker>
+          </defs>
+        </svg>
+        <div class="diagram-caption">Figure 1 — Architecture logique des flux de données et communications
+          client-serveur de BLADI.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ PARTIE 3 ============ -->
+  <section id="partie-3" data-section="Partie 03 — Développement">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Partie 03</div>
+        <h2 class="section-title">Reconstruction du processus de développement</h2>
+      </div>
+
+      <h3 class="reveal">3.1 Méthodologie et transparence sur l'historique</h3>
+      <p class="reveal">Dans l'espace de travail examiné pour ce rapport, aucun dossier de suivi de versions
+        <code>.git</code> n'était disponible. Il n'est donc pas possible de vérifier l'historique des modifications ni
+        d'établir une chronologie exacte à partir de commits. Le tableau ci-dessous présente une <strong>lecture
+          indicative de l'ordre logique des étapes</strong>, déduite de la structure du projet et des dépendances
+        visibles ; il ne s'agit pas d'un historique prouvé.
+      </p>
+
+      <div class="callout callout-warn reveal">
+        <strong>Transparence sur les outils de développement</strong>
+        Le code source seul ne permet pas de prouver de manière fiable si une partie a été écrite, générée ou remaniée
+        avec une IA. Le présent audit ne prétend donc pas déterminer l'origine exacte de chaque ligne. Si des outils
+        d'IA ont été utilisés, leur rôle peut être expliqué simplement lors de la présentation, avec l'accent mis sur la
+        compréhension, les vérifications et les décisions prises par l'équipe.
+      </div>
+
+      <h3 class="reveal">3.2 Décomposition étape par étape</h3>
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th>Étape</th>
+              <th>Objectif technique</th>
+              <th>Fichiers clés</th>
+              <th>Vérification &amp; dépendances</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Initialisation &amp; Tokens</strong></td>
+              <td>Création du squelette Vite et du Design System éditorial.</td>
+              <td><code>package.json</code>, <code>vite.config.js</code>, <code>tokens.css</code>, <code>base.css</code>
+              </td>
+              <td>Build fonctionnel. Dépendance zéro.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Schéma Relationnel Initial</strong></td>
+              <td>Création des tables SQL de base et activation systématique du RLS.</td>
+              <td><code>supabase/migrations/001_init.sql</code></td>
+              <td>Tables créées. Dépend de Supabase Auth.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Couche Auth &amp; Gardes</strong></td>
+              <td>Souscription à l'état de session Supabase et protection des routes.</td>
+              <td><code>src/services/supabase.js</code>, <code>useAuth.jsx</code>, <code>App.jsx</code></td>
+              <td>Contexte fonctionnel. Dépend des tables <code>profiles</code> et <code>user_roles</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Coquilles de Navigation</strong></td>
+              <td>Mise en page mobile avec barre flottante et console municipale.</td>
+              <td><code>UserLayout.jsx</code>, <code>MunicipalLayout.jsx</code></td>
+              <td>Interface fluide avec transitions Framer Motion.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Profil &amp; Identité</strong></td>
+              <td>Formulaire citoyen avec téléversement sécurisé de pièce d'identité.</td>
+              <td><code>ProfilePage.jsx</code>, <code>004_profile_media.sql</code></td>
+              <td><span class="badge badge-crit">Bug</span> Colonne <code>phone_number</code> absente des migrations.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>6. Actualités &amp; Médias</strong></td>
+              <td>Flux d'actualités avec carrousel multiphotos et réactions atomiques.</td>
+              <td><code>NewsPage.jsx</code>, <code>002_news_photos.sql</code>, <code>003_news_post_photos.sql</code>
+              </td>
+              <td><span class="badge badge-crit">Bug</span> Fonction <code>get_active_news</code> absente de la
+                migration.</td>
+            </tr>
+            <tr>
+              <td><strong>7. Signalements &amp; Carto</strong></td>
+              <td>Formulaire de déclaration d'incidents avec photos et GPS.</td>
+              <td><code>ReportsPage.jsx</code>, <code>MapPicker.jsx</code>, <code>MiniMap.jsx</code></td>
+              <td><span class="badge badge-high">Discordance</span> RPC appelée avec 5 arguments au lieu de 4.</td>
+            </tr>
+            <tr>
+              <td><strong>8. Offres d'Emploi</strong></td>
+              <td>Bourse municipale avec verrouillage transactionnel anti-dépassement.</td>
+              <td><code>JobsPage.jsx</code>, RPC <code>enroll_in_job</code> (dans 001)</td>
+              <td><span class="badge badge-high">Discordance</span> RPC appelée sans argument de téléphone.</td>
+            </tr>
+            <tr>
+              <td><strong>9. Extension 52 Communes</strong></td>
+              <td>Couverture territoriale étendue à toute la wilaya de Béjaïa.</td>
+              <td><code>006_commune.sql</code>, <code>CommuneInput.jsx</code>, <code>config.js</code></td>
+              <td><span class="badge badge-med">Incomplet</span> <code>commune</code> manquant dans
+                <code>user_roles</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>10. Console Municipale</strong></td>
+              <td>Tableaux de bord d'instruction, modération et recrutement.</td>
+              <td>Dossier <code>src/pages/municipal/</code></td>
+              <td><span class="badge badge-crit">Blocage</span> Écran "No commune assigned" si <code>user_roles</code>
+                incomplet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ PARTIE 4 ============ -->
+  <section id="partie-4" data-section="Partie 04 — Fonctionnalités">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Partie 04</div>
+        <h2 class="section-title">Analyse détaillée des fonctionnalités</h2>
+      </div>
+
+      <h3 class="reveal">4.1 Authentification, session et gestion des rôles</h3>
+      <p class="reveal">Le composant <code>AuthPage.jsx</code> orchestre l'accès. Lors de la création d'un compte
+        (<code>mode === 'signup'</code>), Supabase Auth instancie l'utilisateur dans <code>auth.users</code>. Le
+        déclencheur SQL <code>handle_new_user()</code> intercepte cet événement et insère automatiquement une ligne
+        correspondante dans <code>public.profiles</code> et attribue le rôle par défaut <code>'citizen'</code> dans
+        <code>public.user_roles</code>.
+      </p>
+      <p class="reveal">La fonction <code>request_account_deletion()</code> implémente un mécanisme conforme aux
+        exigences de conservation légale des archives communales : plutôt qu'une suppression physique violente qui
+        détruirait l'historique des incidents de voirie, elle remplace le nom par <em>« Deleted »</em>, le prénom par
+        <em>« User »</em> et purge les pièces d'identité privées.
+      </p>
+
+      <h3 class="reveal">4.2 Module actualités et carrousel multimédia</h3>
+      <p class="reveal">Le flux de nouvelles dans <code>NewsPage.jsx</code> interroge la vue
+        <code>news_posts_with_cover</code> (migration 003). Lorsqu'un citoyen clique sur une annonce, un dialogue modal
+        affiche le carrousel complet des photographies ordonnées par le champ <code>position</code>.
+      </p>
+      <p class="reveal"><strong>Système de Réactions Optimistes :</strong> La fonction <code>applyReaction()</code>
+        modifie immédiatement le compteur local (incrémentation/décrémentation visuelle) avant d'émettre la requête
+        <code>upsert</code> ou <code>delete</code> sur <code>news_reactions</code>. En cas d'erreur réseau, l'état
+        initial est restauré par un mécanisme de rollback applicatif.
+      </p>
+
+      <h3 class="reveal">4.3 Déclaration et suivi de signalements urbains</h3>
+      <p class="reveal">Ce module constitue le cœur opérationnel de BLADI. Il impose des règles strictes de recevabilité
+        :</p>
+      <ul class="reveal">
+        <li><strong>Condition préalable de profil :</strong> Le citoyen doit avoir renseigné son identité légale. Le
+          trigger <code>refresh_profile_completed()</code> valide la présence du nom, prénom, date de naissance, et de
+          la photo de pièce d'identité.</li>
+        <li><strong>Preuve par l'image :</strong> Un minimum de 2 photographies et un maximum de 6 photographies (≤ 5
+          Mo, formats JPEG/PNG/WebP) est requis. Le client téléverse les fichiers sous
+          <code>{userId}/{uuid}.{ext}</code> dans le bucket privé <code>report-photos</code> avant de soumettre les
+          métadonnées.
+        </li>
+        <li><strong>Localisation Leaflet :</strong> Le composant <code>MapPicker.jsx</code> permet à l'usager de pointer
+          précisément la coordonnée (latitude, longitude) sur fond OpenStreetMap.</li>
+        <li><strong>Tolérance aux pannes (<code>useDraft</code>) :</strong> Tout texte ou coordonnée saisis sont stockés
+          dans le <code>localStorage</code> du navigateur pour éviter toute perte en cas de rechargement accidentel.
+        </li>
+      </ul>
+
+      <h3 class="reveal">4.4 Offres d'emploi municipal et gestion de la concurrence</h3>
+      <p class="reveal">Pour pourvoir des missions ponctuelles (agents de voirie, agents de recensement), la commune
+        publie des offres avec un plafond d'inscriptions (<code>max_enrollments</code>).</p>
+      <p class="reveal"><strong>Garantie Transactionnelle Anti-Dépassement :</strong> Si 10 citoyens postulent
+        simultanément pour une seule place restante, une simple vérification côté client conduirait à un
+        sur-recrutement. BLADI résout ce problème au niveau de la base de données via la RPC <code>enroll_in_job</code>
+        (migration <code>001_init.sql:306</code>) :</p>
+      <pre class="reveal"><code>-- Verrouillage pessimiste de la ligne pour sérialiser les candidatures concurrentes
+SELECT * INTO v_offer FROM public.job_offers WHERE id = p_job_id FOR UPDATE;
+IF v_count &gt;= v_offer.max_enrollments THEN
+    UPDATE public.job_offers SET capacity_reached_at = now() WHERE id = p_job_id;
+    RETURN jsonb_build_object('ok', false, 'reason', 'capacity');
+END IF;</code></pre>
+
+      <h3 class="reveal">4.5 Console municipale de modération et pilotage</h3>
+      <p class="reveal">Accessible via <code>/municipal</code>, la console affiche le tableau de bord
+        <code>MunicipalHome.jsx</code> synthétisant le volume d'incidents non traités. Sur
+        <code>MunicipalReports.jsx</code>, l'agent technique examine chaque incident, observe l'emplacement sur
+        <code>MiniMap.jsx</code>, consulte la pièce d'identité du déclarant, et bascule l'état (en saisissant
+        obligatoirement un motif explicatif en cas de rejet).
+      </p>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ PARTIE 5 ============ -->
+  <section id="partie-5" data-section="Partie 05 — Sécurité">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Partie 05</div>
+        <h2 class="section-title">Base de données &amp; sécurité</h2>
+      </div>
+
+      <h3 class="reveal">5.1 Schéma entité-association consolidé</h3>
+      <div class="diagram reveal">
+        <svg viewBox="0 0 700 280" style="width:100%;max-width:700px;font-family:monospace;">
+          <rect x="20" y="20" width="190" height="110" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2" />
+          <rect x="20" y="20" width="190" height="22" fill="#EDE9E0" />
+          <text x="28" y="35" font-size="9" font-weight="bold" fill="#1A1A1A">TABLE: profiles</text>
+          <text x="28" y="55" font-size="7.5" fill="#333">PK id (uuid -&gt; auth.users)</text>
+          <text x="28" y="70" font-size="7.5" fill="#333">first_name / last_name (text)</text>
+          <text x="28" y="85" font-size="7.5" fill="#B5403C">phone_number (text) [MANQUANT]</text>
+          <text x="28" y="100" font-size="7.5" fill="#333">profile_completed (bool)</text>
+          <text x="28" y="115" font-size="7.5" fill="#333">avatar_path (text)</text>
+          <rect x="250" y="20" width="190" height="120" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2" />
+          <rect x="250" y="20" width="190" height="22" fill="#EDE9E0" />
+          <text x="258" y="35" font-size="9" font-weight="bold" fill="#1A1A1A">TABLE: reports</text>
+          <text x="258" y="55" font-size="7.5" fill="#333">PK id (uuid)</text>
+          <text x="258" y="70" font-size="7.5" fill="#333">FK user_id (uuid -&gt; auth.users)</text>
+          <text x="258" y="85" font-size="7.5" fill="#333">description (text)</text>
+          <text x="258" y="100" font-size="7.5" fill="#333">latitude / longitude (float)</text>
+          <text x="258" y="115" font-size="7.5" fill="#333">commune (text) [AJOUT 006]</text>
+          <text x="258" y="130" font-size="7.5" fill="#333">status (pending|resolved|rejected)</text>
+          <rect x="480" y="20" width="190" height="80" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2" />
+          <rect x="480" y="20" width="190" height="22" fill="#EDE9E0" />
+          <text x="488" y="35" font-size="9" font-weight="bold" fill="#1A1A1A">TABLE: report_photos</text>
+          <text x="488" y="55" font-size="7.5" fill="#333">PK id (uuid)</text>
+          <text x="488" y="70" font-size="7.5" fill="#333">FK report_id (uuid -&gt; reports)</text>
+          <text x="488" y="85" font-size="7.5" fill="#333">storage_path (text)</text>
+          <line x1="210" y1="55" x2="250" y2="55" stroke="#6B6558" stroke-width="1.5" stroke-dasharray="3,3" />
+          <line x1="440" y1="55" x2="480" y2="55" stroke="#6B6558" stroke-width="1.5" />
+          <rect x="250" y="160" width="190" height="110" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2" />
+          <rect x="250" y="160" width="190" height="22" fill="#EDE9E0" />
+          <text x="258" y="175" font-size="9" font-weight="bold" fill="#1A1A1A">TABLE: job_offers</text>
+          <text x="258" y="195" font-size="7.5" fill="#333">PK id (uuid)</text>
+          <text x="258" y="210" font-size="7.5" fill="#333">title / workplace (text)</text>
+          <text x="258" y="225" font-size="7.5" fill="#333">max_enrollments (int)</text>
+          <text x="258" y="240" font-size="7.5" fill="#333">capacity_reached_at (timestamptz)</text>
+          <text x="258" y="255" font-size="7.5" fill="#333">status (open|closed|expired)</text>
+          <rect x="480" y="160" width="190" height="95" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2" />
+          <rect x="480" y="160" width="190" height="22" fill="#EDE9E0" />
+          <text x="488" y="175" font-size="9" font-weight="bold" fill="#1A1A1A">TABLE: job_enrollments</text>
+          <text x="488" y="195" font-size="7.5" fill="#333">PK id (uuid)</text>
+          <text x="488" y="210" font-size="7.5" fill="#333">FK job_offer_id (uuid)</text>
+          <text x="488" y="225" font-size="7.5" fill="#333">FK user_id (uuid)</text>
+          <text x="488" y="240" font-size="7.5" fill="#333">phone_number (text)</text>
+          <line x1="440" y1="195" x2="480" y2="195" stroke="#6B6558" stroke-width="1.5" />
+          <rect x="20" y="160" width="190" height="75" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2" />
+          <rect x="20" y="160" width="190" height="22" fill="#EDE9E0" />
+          <text x="28" y="175" font-size="9" font-weight="bold" fill="#1A1A1A">TABLE: user_roles</text>
+          <text x="28" y="195" font-size="7.5" fill="#333">PK user_id (uuid)</text>
+          <text x="28" y="210" font-size="7.5" fill="#333">role (citizen | municipal)</text>
+          <text x="28" y="225" font-size="7.5" fill="#333">commune (text) [REQUIS DANS CODE]</text>
+        </svg>
+        <div class="diagram-caption">Figure 2 — Modèle conceptuel des données relationnelles PostgreSQL du projet BLADI.
+        </div>
+      </div>
+
+      <h3 class="reveal">5.2 Sécurité RLS et évaluation des risques</h3>
+      <div class="callout callout-warn reveal">
+        <strong>Portée de cette analyse</strong>
+        Les constats ci-dessous concernent les fichiers SQL et le code consultés au moment de la rédaction. Ils ne
+        constituent pas une certification de sécurité et ne prouvent pas, à eux seuls, l'état des politiques
+        actuellement déployées sur Supabase. Les règles effectives doivent être vérifiées dans le projet backend avant
+        de conclure qu'une donnée est protégée ou qu'une opération échouera.
+      </div>
+      <p class="reveal">Le code SQL examiné contient des instructions d'activation de Row Level Security (RLS) sur les
+        tables applicatives. L'activation du RLS ne suffit toutefois pas : les politiques et les privilèges associés
+        doivent également être vérifiés.</p>
+      <ul class="reveal">
+        <li><strong>Points Forts Constatés :</strong>
+          <ul>
+            <li><strong>Données privées (<code>private_identities</code>) :</strong> le schéma prévoit une table
+              distincte pour ces informations. L'isolation réelle entre citoyens doit être confirmée en testant les
+              politiques RLS et les accès Storage du projet déployé.</li>
+            <li><strong>Attribution des rôles :</strong> les migrations examinées ne montrent pas de règles client
+              <code>INSERT</code> ou <code>UPDATE</code> sur <code>user_roles</code>. Il faut vérifier les privilèges
+              effectifs et le mécanisme d'administration déployé avant de conclure qu'un utilisateur ne peut pas
+              modifier son rôle.
+            </li>
+          </ul>
+        </li>
+        <li><strong>Vulnérabilités et Lacunes Détectées :</strong>
+          <ul>
+            <li><strong>Règle RLS INSERT à vérifier sur <code>news_posts</code> :</strong> dans
+              <code>001_init.sql:430</code>, aucune politique d'insertion n'a été repérée dans la migration consultée.
+              Si aucune politique équivalente n'existe dans le backend déployé, la publication depuis le formulaire
+              municipal sera refusée.
+            </li>
+            <li><strong>Validation des fichiers :</strong> si la vérification JPEG/PNG est uniquement réalisée dans le
+              navigateur, elle peut être contournée. Il faut aussi contrôler les règles Storage, les types de contenu
+              autorisés, les tailles et, si nécessaire, valider les fichiers côté serveur.</li>
+            <li><strong>URL Supabase codée en dur :</strong> la référence du projet apparaît directement dans
+              <code>photoCache.js</code> et <code>ProfilePage.jsx</code>. Ce n'est généralement pas un secret en soi
+              pour une application cliente, mais une variable de configuration centralisée facilite la maintenance et le
+              changement d'environnement.
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ PARTIE 6 ============ -->
+  <section id="partie-6" data-section="Partie 06 — Audit">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Partie 06</div>
+        <h2 class="section-title">Tests, qualité &amp; audit du code</h2>
+      </div>
+
+      <h3 class="reveal">6.1 Bilan de l'audit de qualité</h3>
+      <p class="reveal">L'inspection statique des fichiers consultés produit les constats suivants ; ils décrivent
+        l'état de cette copie du code, pas nécessairement celui du backend actuellement déployé :</p>
+      <ul class="reveal">
+        <li><strong>Tests automatisés :</strong> aucune suite de tests unitaires ou d'intégration (par exemple Vitest,
+          Jest ou Cypress) n'a été repérée dans le <code>package.json</code> examiné. Cela ne signifie pas qu'aucun test
+          manuel n'a été effectué ; les scénarios manuels doivent être documentés séparément.</li>
+        <li><strong>Build de production :</strong> le relevé fourni indique que <code>npm run build</code> s'est terminé
+          avec succès, avec un avertissement concernant <code>/bejaia-map.png</code> et un bundle JavaScript d'environ
+          <strong>920 Ko</strong>. Ces mesures dépendent de la version du code et de l'environnement ; relancer le build
+          pour les confirmer avant toute présentation.
+        </li>
+        <li><strong>Rapport ESLint :</strong> le relevé disponible mentionne <strong>42 problèmes (39 erreurs et 3
+            avertissements)</strong>. Ce résultat doit être daté et reconfirmé en relançant <code>npm run lint</code>
+          sur la version présentée. Les causes doivent être vérifiées règle par règle plutôt que résumées à une seule
+          catégorie.</li>
+      </ul>
+
+      <h3 class="reveal">6.2 Matrice des risques et anomalies recensées</h3>
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:12%">Niveau</th>
+              <th style="width:25%">Composant / Fichier</th>
+              <th>Description détaillée &amp; impact opérationnel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-crit">CRITIQUE</span></td>
+              <td><code>supabase/migrations/</code></td>
+              <td><strong>Champ <code>profiles.phone_number</code> absent des migrations consultées :</strong> si ce
+                champ n'est pas créé par une autre migration ou directement dans le backend déployé, l'enregistrement du
+                profil peut échouer sur une base neuve. Vérifier le schéma réel avant de confirmer l'impact.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-crit">CRITIQUE</span></td>
+              <td><code>NewsPage.jsx</code> &amp; <code>ReportsPage.jsx</code></td>
+              <td><strong>RPC absentes des migrations consultées :</strong> le frontend appelle
+                <code>get_active_news</code>, <code>get_public_reports</code> et <code>get_my_reports</code>, mais ces
+                fonctions n'ont pas été repérées dans les scripts SQL examinés. Elles peuvent toutefois exister dans le
+                backend déployé ; comparer les migrations au schéma réel avant de conclure qu'elles sont manquantes.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-high">ÉLEVÉ</span></td>
+              <td><code>001_init.sql</code> / <code>MunicipalNews.jsx</code></td>
+              <td><strong>Politique INSERT à confirmer sur <code>news_posts</code> :</strong> si aucune politique
+                n'existe dans le backend déployé, un compte municipal ne pourra pas publier une annonce via l'interface.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-high">ÉLEVÉ</span></td>
+              <td><code>UserLayout.jsx:61</code></td>
+              <td><strong>Table <code>notifications</code> non repérée dans les migrations consultées :</strong> si elle
+                n'existe pas dans le backend déployé, la requête lancée à la connexion citoyenne peut produire une
+                erreur SQL <code>42P01</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-med">MOYEN</span></td>
+              <td><code>MunicipalReports.jsx:11</code></td>
+              <td><strong>Violation de contrainte CHECK :</strong> Les statuts <code>in_progress</code> et
+                <code>in_work</code> manipulés par l'interface sont rejetés par la base de données (qui n'admet que
+                <code>pending</code>, <code>resolved</code>, <code>rejected</code>).
+              </td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-med">MOYEN</span></td>
+              <td><code>photoCache.js:13</code></td>
+              <td><strong>URL Supabase codée en dur :</strong> couplage de configuration qui peut compliquer le
+                changement d'environnement vers une autre instance de base de données.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-ok">MINEUR</span></td>
+              <td><code>MunicipalHome.jsx:188</code></td>
+              <td><strong>Artefact de code :</strong> Fonction JavaScript <code>formatDate</code> dupliquée par mégarde
+                dans le bloc CSS <code>&lt;style&gt;</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ PARTIE 7 ============ -->
+  <section id="partie-7" data-section="Partie 07 — Limites">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Partie 07</div>
+        <h2 class="section-title">Limites &amp; pistes d'amélioration</h2>
+      </div>
+
+      <h3 class="reveal">7.1 Limites actuelles du prototype</h3>
+      <ul class="reveal">
+        <li>Périmètre géographique restreint à la wilaya 06 (liste statique des 52 communes codée en dur dans
+          <code>src/config.js</code>).
+        </li>
+        <li>Bundle JavaScript volumineux (920 Ko) faute de découpage dynamique (<em>code splitting</em> avec
+          <code>React.lazy</code>).
+        </li>
+        <li>Nécessité d'une connectivité réseau constante : impossible de consigner un signalement en zone blanche de
+          montagne sans réseau 3G/4G.</li>
+      </ul>
+
+      <h3 class="reveal">7.2 Plan de corrections immédiates recommandées</h3>
+      <ol class="reveal">
+        <li><strong>Rétablir la migration 005 :</strong> Créer le fichier
+          <code>supabase/migrations/005_phone_and_enrollment.sql</code> avec l'instruction
+          <code>ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS phone_number text;</code>.
+        </li>
+        <li><strong>Archiver les RPCs existantes :</strong> Exporter depuis l'instance distante Supabase la définition
+          de <code>get_active_news</code>, <code>get_public_reports</code> et <code>get_my_reports</code> vers un script
+          <code>007_missing_rpcs.sql</code>.
+        </li>
+        <li><strong>Corriger les politiques RLS des actualités :</strong> Ajouter la politique d'insertion municipale :
+          <pre
+            style="margin:12px 0 0"><code>CREATE POLICY news_municipal_insert ON public.news_posts FOR INSERT WITH CHECK (public.is_municipal());</code></pre>
+        </li>
+        <li><strong>Remplacer les URLs codées en dur :</strong> Remplacer les références directes à
+          <code>zoyktfpvuqhkjruaelac</code> par la variable d'environnement
+          <code>import.meta.env.VITE_SUPABASE_URL</code>.
+        </li>
+        <li><strong>Nettoyer la fonction JS dans le style :</strong> Supprimer la déclaration <code>formatDate</code> de
+          la balise <code>&lt;style&gt;</code> dans <code>MunicipalHome.jsx</code>.</li>
+      </ol>
+
+      <h3 class="reveal">7.3 Perspectives d'évolution future</h3>
+      <ul class="reveal">
+        <li><strong>Authentification SMS locale :</strong> Remplacement de l'email par une validation par SMS via les
+          opérateurs locaux (Mobilis, Djezzy, Ooredoo).</li>
+        <li><strong>Mode Hors-Ligne (PWA) :</strong> Intégration d'un Service Worker permettant de capturer les photos
+          et coordonnées d'un nid-de-poule hors connexion et de synchroniser au retour du réseau.</li>
+        <li><strong>Cartographie Thermique :</strong> Vue cartographique agrégeant les signalements sous forme de carte
+          de chaleur pour guider les investissements de voirie de la wilaya.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ PARTIE 8 ============ -->
+  <section id="partie-8" data-section="Partie 08 — Plan d'action">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Partie 08</div>
+        <h2 class="section-title">Plan d'action &amp; collaboration du groupe</h2>
+      </div>
+
+      <p class="reveal">Afin de valoriser ce travail pour la soutenance sans réécrire inutilement le code fonctionnel,
+        l'équipe (« abmman squad ») doit organiser son intervention autour d'un cycle de collaboration en 5 phases :</p>
+
+      <h3 class="reveal">8.1 Workflow méthodologique pour l'équipe étudiante</h3>
+      <ol class="reveal">
+        <li><strong>Phase 1 — Initialisation du Dépôt Git :</strong> Créer le dépôt local via <code>git init</code>,
+          vérifier l'exclusion de <code>.env.local</code> dans <code>.gitignore</code>, effectuer le premier commit
+          officiel de l'équipe et héberger le projet sur GitHub ou GitLab.</li>
+        <li><strong>Phase 2 — Session de Relecture Commune :</strong> Réunir le groupe pour parcourir le présent rapport
+          et s'assurer que chaque membre maîtrise l'architecture et les choix techniques.</li>
+        <li><strong>Phase 3 — Résolution des Bugs de Base de Données :</strong> Mettre en œuvre les 5 correctifs
+          prioritaires de la Partie 7 afin que le projet puisse être déployé de zéro sur une base Supabase fraîche sans
+          aucune erreur.</li>
+        <li><strong>Phase 4 — Campagne de Recette &amp; Qualification :</strong> Dérouler manuellement l'ensemble du
+          plan de test (inscription, profil, signalement avec 2 photos, postulation avec numéro de téléphone, modération
+          municipale).</li>
+      </ol>
+
+      <h3 class="reveal">8.2 Matrice de responsabilités au sein du groupe</h3>
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:25%">Membre / Profil</th>
+              <th style="width:35%">Responsabilité technique</th>
+              <th>Livrables d'évaluation attendus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Étudiant 1 et 2: Lead Backend &amp; Données</strong></td>
+              <td>Gestion PostgreSQL, migrations SQL consolidées, RLS et procédures RPC.</td>
+              <td>Dossier de migrations SQL intègre et reproductible, schéma de base de données documenté.</td>
+            </tr>
+            <tr>
+              <td><strong>Étudiant 3 et 4 : Développeur Frontend Citoyen</strong></td>
+              <td>Espace citoyen (<code>NewsPage</code>, <code>ReportsPage</code>, <code>ProfilePage</code>), CSS
+                Tokens.</td>
+              <td>Résolution des erreurs ESLint, fluidité mobile et persistance des brouillons via
+                <code>useDraft</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Étudiant 5 : Développeur Métier Municipal</strong></td>
+              <td>Console administrative (<code>MunicipalReports</code>, <code>Jobs</code>, <code>Enrollments</code>).
+              </td>
+              <td>Cloisonnement opérationnel par commune et cycle de vie complet de modération d'incident.</td>
+            </tr>
+            <tr>
+              <td><strong>Étudiant 6 : Spécialiste Carto, QA &amp; Démo</strong></td>
+              <td>Intégration Leaflet, gestion du stockage médias, plan de test et préparation démo.</td>
+              <td>Cahier de tests manuels exécuté, correction de l'image de carte et conduite du live demo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <hr>
+  </div>
+
+  <!-- ============ CONCLUSION ============ -->
+  <section id="conclusion" data-section="Conclusion">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-tag">Conclusion</div>
+        <h2 class="section-title">Synthèse générale</h2>
+      </div>
+
+      <div class="callout reveal">
+        <strong>À lire comme un dossier de travail</strong>
+        Ce document décrit le prototype et une analyse statique de la copie de code consultée. Les observations peuvent
+        évoluer avec les corrections et ne remplacent pas des tests fonctionnels ni un contrôle du backend en
+        production.
+      </div>
+
+      <p class="reveal">Le prototype <strong>BLADI</strong> explore une plateforme citoyenne et municipale adaptée au
+        contexte local de Béjaïa. Il combine une interface React, un backend Supabase et une carte
+        Leaflet/OpenStreetMap. Ce dossier expose les choix de conception, la structure du code et les points qui
+        méritent une vérification afin que les lecteurs puissent comprendre le fonctionnement du prototype.</p>
+      <p class="reveal">Les écarts signalés — notamment les différences possibles entre migrations SQL et appels
+        frontend, ainsi que l'absence de tests automatisés repérés — doivent être reproduits et confirmés sur la version
+        exacte présentée. Une fonction absente des migrations versionnées peut, par exemple, exister dans le backend
+        déployé : le dépôt et l'environnement en ligne doivent donc être examinés séparément.</p>
+      <p class="reveal">L'objectif de ce dossier est de rendre le prototype inspectable et de faciliter les questions
+        techniques. Les constats sont des pistes de vérification, pas une certification indépendante : les corrections
+        doivent être priorisées, testées et documentées par l'équipe avant d'être présentées comme résolues.</p>
+
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="wrap-wide">
+      <div>
+        <div class="ft-brand">BLADI — Dossier technique</div>
+        <div class="ft-tif">ⵜⴰⵎⵓⵔⵜ ⵉⵏⵓ — TAMURTH-IW </div>
+        <p>Plateforme citoyenne et municipale de signalement, de suivi d'incidents et de recrutement pour la wilaya de
+          Béjaïa (52 communes).</p>
+      </div>
+      <div class="ft-meta">
+        <strong>Équipe</strong> abmamn squad — Licence 2 Informatique
+        <strong>Institution</strong> Université de Béjaïa — Département d'Informatique
+        <strong>Date</strong> Octobre 2026
+        <strong>Statut</strong> Rapport Technique Officiel d'Ingénierie &amp; Guide de Présentation
+      </div>
+    </div>
+  </footer>
+
+  <!-- back to top -->
+  <button class="back-top" id="back-top" aria-label="Retour en haut">↑</button>
+
+  <script>
+    (function () {
+      var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------- Scroll progress ---------- */
+      var progress = document.getElementById('progress');
+      function updateProgress() {
+        var h = document.documentElement;
+        var scrolled = (h.scrollTop || document.body.scrollTop);
+        var max = (h.scrollHeight || document.body.scrollHeight) - h.clientHeight;
+        var pct = max > 0 ? (scrolled / max) * 100 : 0;
+        progress.style.width = pct + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      /* ---------- Back to top ---------- */
+      var backTop = document.getElementById('back-top');
+      backTop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      });
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > 600) backTop.classList.add('show');
+        else backTop.classList.remove('show');
+      }, { passive: true });
+
+      /* ---------- Reveal on scroll ---------- */
+      var revealEls = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window) || prefersReduced) {
+        revealEls.forEach(function (el) { el.classList.add('in'); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+          });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        revealEls.forEach(function (el) { io.observe(el); });
+      }
+
+      /* ---------- Animated stat counters ---------- */
+      var statNums = document.querySelectorAll('.stat-num[data-count]');
+      function animateCount(el) {
+        var target = parseInt(el.getAttribute('data-count'), 10);
+        var suffix = el.getAttribute('data-suffix') || '';
+        if (prefersReduced) { el.textContent = target + suffix; return; }
+        var start = 0, dur = 1200, t0 = null;
+        function step(ts) {
+          if (!t0) t0 = ts;
+          var p = Math.min((ts - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.floor(start + (target - start) * eased) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+      var statsWidget = document.getElementById('stats-widget');
+      if (statsWidget && 'IntersectionObserver' in window) {
+        var sio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              statNums.forEach(animateCount);
+              sio.disconnect();
+            }
+          });
+        }, { threshold: 0.3 });
+        sio.observe(statsWidget);
+      } else {
+        statNums.forEach(function (el) {
+          el.textContent = el.getAttribute('data-count') + (el.getAttribute('data-suffix') || '');
+        });
+      }
+
+      /* ---------- Active section (topbar + side TOC) ---------- */
+      var sections = document.querySelectorAll('section[data-section], header[data-section]');
+      var currentSection = document.getElementById('current-section');
+      var sideLinks = document.querySelectorAll('.side-toc a');
+      function updateActive() {
+        var y = window.scrollY + 120;
+        var active = sections[0];
+        sections.forEach(function (s) {
+          if (s.offsetTop <= y) active = s;
+        });
+        if (active && active.dataset.section) {
+          currentSection.textContent = active.dataset.section;
+        }
+        var id = active ? active.id : '';
+        sideLinks.forEach(function (a) {
+          if (a.getAttribute('data-target') === id) a.classList.add('active');
+          else a.classList.remove('active');
+        });
+      }
+      window.addEventListener('scroll', updateActive, { passive: true });
+      updateActive();
+    })();
+  </script>
+
+</body>
+
+</html>
